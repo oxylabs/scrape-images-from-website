@@ -10,6 +10,29 @@
   <a href="https://www.youtube.com/@oxylabs"><img src="https://img.shields.io/badge/%E2%96%B6%EF%B8%8F_YouTube-FF0000?style=for-the-badge" alt="YouTube"></a>
 </p>
 
+This tutorial builds a Python script that finds every image on a page, downloads it and
+checks that the file is valid — using Selenium to load the page, Beautiful Soup to read the markup,
+Requests to fetch each file and Pillow to verify it.
+
+- [What does it take to scrape images from a website?](#what-does-it-take-to-scrape-images-from-a-website)
+- [Practical use cases](#practical-use-cases)
+- [Why choose Oxylabs?](#why-choose-oxylabs)
+- [FAQ](#faq)
+- [Learn more](#learn-more)
+- [Contacts](#contacts)
+
+## What does it take to scrape images from a website?
+
+Collecting images from a page is two jobs, not one. First find the image URLs, which means reading
+`<img>` elements — and, on modern pages, the `srcset` and lazy-loading attributes that hold the
+real address while `src` holds a placeholder. Then download each file and confirm it arrived
+intact.
+
+Both halves have traps. Many galleries only attach image URLs once the page has scrolled, so an
+HTTP request returns markup with no pictures in it; that is why this tutorial drives Selenium
+rather than fetching the HTML directly. And image paths are frequently relative, so they have to be
+resolved against the page URL before a download will work.
+
 ## Project requirements
 
 ```bash
@@ -272,3 +295,58 @@ def main():
 if __name__ == "__main__":  #only executes if imported as main file
    main()
 ```
+
+## Practical use cases
+
+| Use case | What it shows |
+| --- | --- |
+| Loading a page | Selenium opening the target so JavaScript-loaded images are present |
+| Finding images | Beautiful Soup collecting `<img>` elements and reading their `src` |
+| Resolving URLs | Relative paths turned into absolute ones before anything is downloaded |
+| Downloading | Each image fetched with Requests and written to disk |
+| Validation | Pillow used to confirm a downloaded file really is a usable image |
+| Record keeping | Results collected in a pandas dataframe for export |
+
+## Why choose Oxylabs?
+
+- **Access handled for you:** JavaScript rendering, proxy rotation and traffic challenges are the service's problem, not your code's.
+- **Built for scale:** the same infrastructure behind millions of daily requests, with a 195+ country proxy pool underneath.
+- **Output you can use:** Markdown, HTML, structured JSON or a screenshot, chosen per request.
+- **Pay for results, not attempts:** you are charged for successfully delivered results — see [pricing](https://oxylabs.io/products/web-api/scrape/pricing?utm_source=github&utm_medium=referral&utm_content=scrape-images-from-website&groupid=877).
+- **Support around the clock:** 24/7 support, trusted by 15,000+ clients globally.
+
+To evaluate our products before purchasing, you may request a free trial by submitting an inquiry. Free trials are subject to approval and involve no upfront commitment.
+
+## FAQ
+
+### Why use Selenium instead of just fetching the HTML?
+
+Because a large share of image-heavy pages load their pictures with JavaScript after the initial response. An HTTP client sees placeholders; a browser sees the finished page. If the images you want are already in the raw HTML, skip the browser — it is far slower.
+
+### How do I handle lazy-loaded images?
+
+Look beyond `src`. Lazy-loading markup usually keeps the real address in `data-src`, `data-original` or `srcset` while `src` holds a tiny placeholder. Scrolling the page in Selenium before reading the DOM also triggers the loader for images further down.
+
+### How do I turn a relative image path into a downloadable URL?
+
+Join it to the page URL with `urllib.parse.urljoin`. Writing the concatenation by hand breaks on protocol-relative (`//`) and root-relative (`/`) paths, which are both common.
+
+### How do I know a downloaded file is actually an image?
+
+Open it with Pillow. A failed open means the response was an error page or a partial download, which is easy to miss when the file is written without checking the status code first.
+
+### Can I collect images at scale without running browsers?
+
+Yes — [Web API](https://oxylabs.io/products/web-api?utm_source=github&utm_medium=referral&utm_content=scrape-images-from-website&groupid=877) renders the page and returns the finished HTML, so you parse out the image URLs without maintaining a browser fleet. Downloading the files themselves is then an ordinary HTTP request each.
+
+## Learn more
+
+- [Web API](https://oxylabs.io/products/web-api?utm_source=github&utm_medium=referral&utm_content=scrape-images-from-website&groupid=877) — managed fetching, rendering and parsing, and its [documentation](https://developers.oxylabs.io/products/web-api?utm_source=github&utm_medium=referral&utm_content=scrape-images-from-website&groupid=877)
+- [Python web scraping](https://oxylabs.io/blog/python-web-scraping?utm_source=github&utm_medium=referral&utm_content=scrape-images-from-website&groupid=877) — the wider guide this example comes from
+- [Residential Proxies](https://oxylabs.io/products/residential-proxy-pool?utm_source=github&utm_medium=referral&utm_content=scrape-images-from-website&groupid=877) — for collection spread across many addresses
+- [Pricing](https://oxylabs.io/products/web-api/scrape/pricing?utm_source=github&utm_medium=referral&utm_content=scrape-images-from-website&groupid=877)
+- [Web scraping tutorials](https://github.com/oxylabs/web-scraping-tutorials) — the full index of Oxylabs tutorial repositories
+
+## Contacts
+
+If you have questions or need support, reach out at [support@oxylabs.io](mailto:support@oxylabs.io), through live chat on the [Oxylabs Dashboard](https://dashboard.oxylabs.io/?utm_source=github&utm_medium=referral&utm_content=scrape-images-from-website&groupid=877), or join our [Discord community](https://discord.gg/Pds3gBmKMH). You can also watch on [YouTube](https://www.youtube.com/@oxylabs) and follow Oxylabs on [GitHub](https://github.com/oxylabs). For enterprise inquiries, contact your dedicated account manager.
